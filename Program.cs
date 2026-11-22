@@ -3,9 +3,10 @@ using LibraryManagementSystem;
 
 string[] functionList =
 {
-    "Register member",
-    "Borrow book",
-    "Show all books"
+    "Register a book ",
+    "Register a member ",
+    "Show all members ",
+    "Deposit a book",
 };
 OutPutManager.Welcome();
 while (true)
@@ -16,9 +17,10 @@ while (true)
         case 0:
             break;
         case 1:
-            ProgramManager.RegisterMemberM();
+            ProgramManager.RegisterBookM();
             break;
         case 2:
+            ProgramManager.RegisterMemberM();
             break;
         case 3:
             break;
