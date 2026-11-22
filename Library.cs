@@ -14,7 +14,7 @@ namespace LibraryManagementSystem
         {
             
         }
-        internal static string RegisterMember(Member member)
+        internal static string RegisterMemberM(Member member)
         {
             if (members.ContainsKey(member.Id))
                 return "Member is exist";
