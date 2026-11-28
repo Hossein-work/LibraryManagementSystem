@@ -1,19 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace LibraryManagementSystem
 {
     internal class Library
     {
         private static Dictionary<long, Book> books = new Dictionary<long, Book>();
         private static Dictionary<int, Member> members = new Dictionary<int, Member>();
-        private static HashSet<string> borroweds;
+        private static HashSet<string> borroweds = new HashSet<string>();
 
-        internal static void AddBook(Book book)
-        {
-            
-        }
         internal static string RegisterMember(Member member)
         {
             if (members.ContainsKey(member.Id))
@@ -24,9 +16,9 @@ namespace LibraryManagementSystem
                 return "Operation was succesfully!!";
             }
         }
-        internal static string RegisterBook(Book book)
+        internal static string AddBook(Book book)
         {
-            if (books.ContainsKey(book.Isbmn))
+            if (IsBookExist(book))
                 return "Book is exist";
             else
             {
@@ -34,9 +26,21 @@ namespace LibraryManagementSystem
                 return "Operation was succesfully!!";
             }
         }
-        internal static void BorrowBook(int memberId, string isbn)
+        private static bool IsBookExist(in Book book) => books.ContainsKey(book.Isbmn);
+        private static bool IsMemberExist(in int memberID) => members.ContainsKey(memberID);
+        private static bool IsMemberExist(in int memberID, out Member member)
         {
-
+            if (members.ContainsKey(memberID))
+            {
+                member = members[memberID];
+                return true;
         }
+            else
+        {
+                member = new Member();
+                return false;
+            }
+        }
+        private static bool IsBorrowedBook(Book book) => borroweds.Contains(book.Isbmn.ToString());
     }
 }
