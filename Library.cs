@@ -3,6 +3,8 @@ namespace LibraryManagementSystem
     internal class Library
     {
         private static Dictionary<long, Book> books = new Dictionary<long, Book>();
+        private static Dictionary<int,List<long>> ListOfBooksForEachPerson = 
+            new Dictionary<int, List<long>>();
         private static Dictionary<int, Member> members = new Dictionary<int, Member>();
         private static HashSet<string> borroweds = new HashSet<string>();
 
@@ -25,6 +27,18 @@ namespace LibraryManagementSystem
                 books.Add(book.Isbmn, book);
                 return "Operation was succesfully!!";
             }
+        }
+        internal static string ShowPersonBooks(int memberId)
+        {
+            if (!IsMemberExist(memberId,out Member member))
+                return "Member is not exist!!";
+            if (member.BorrowedBook == false)
+                return "This person has not borrowed a book.";
+            string booksList = string.Empty;
+            int counter = 1;
+            foreach(long isbmn in ListOfBooksForEachPerson[memberId])
+                booksList += counter + ". " + books[isbmn].Title+ '\n';
+            return booksList;
         }
         private static bool IsBookExist(in Book book) => books.ContainsKey(book.Isbmn);
         private static bool IsMemberExist(in int memberID) => members.ContainsKey(memberID);
