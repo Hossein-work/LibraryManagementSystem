@@ -37,5 +37,12 @@ namespace LibraryManagementSystem
             Member member = new Member(id, name);
             return member;
         }
+        internal static void BorrowedBookM()
+        {
+            OutPutManager.Print("Please enter the ID of the person in question:");
+            int id = InputeManager.RangeInput(0, int.MaxValue);
+            OutPutManager.Print( Library.ShowPersonBooks(id),ConsoleColor.White);
+        }
+
     }
 }
