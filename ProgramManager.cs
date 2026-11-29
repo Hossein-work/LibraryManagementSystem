@@ -19,8 +19,7 @@ namespace LibraryManagementSystem
         }
         private static Book GetBook()
         {
-            OutPutManager.Print("Pleas enter ISBMN of new book :");
-            long isbmn = InputeManager.RangeInput(10000000000, 9999999999999);
+            long isbmn = Tools.GetIsbm();
             OutPutManager.Print("Pleas enter title of new book :");
             string? title = Console.ReadLine();
             OutPutManager.Print("Please enter author of new book :");
