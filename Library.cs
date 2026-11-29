@@ -1,4 +1,4 @@
-namespace LibraryManagementSystem
+﻿namespace LibraryManagementSystem
 {
     internal class Library
     {
@@ -6,7 +6,7 @@ namespace LibraryManagementSystem
         private static Dictionary<int, List<long>> ListOfBooksForEachPerson =
             new Dictionary<int, List<long>>();
         private static Dictionary<int, Member> members = new Dictionary<int, Member>();
-        private static HashSet<string> borroweds = new HashSet<string>();
+        private static HashSet<long> borrowedIsbns = new HashSet<long>();
 
         internal static string RegisterMember(Member member)
         {
@@ -42,35 +42,51 @@ namespace LibraryManagementSystem
             if (member.BorrowedBook == false)
             {
                 message = "This person has not borrowed a book.";
-            return true;
-        }
+                return true;
+            }
             message = ShowPersonBooks(memberId);
             return true;
         }
         internal static string ShowPersonBooks(int memberId)
         {
-            if (!IsMemberExist(memberId,out Member member))
-                return "Member is not exist!!";
-            if (member.BorrowedBook == false)
-                return "This person has not borrowed a book.";
             string booksList = string.Empty;
             int counter = 1;
             foreach (long isbmn in ListOfBooksForEachPerson[memberId])
                 booksList += $"{counter}. {books[isbmn].Title}| isbmn : {isbmn}\n";
             return booksList;
         }
-        private static bool IsBookExist(in Book book) => books.ContainsKey(book.Isbmn);
-        private static bool IsMemberExist(in int memberID) => members.ContainsKey(memberID);
-        private static bool IsMemberExist(in int memberID, out Member member)
+        internal static string BorrowBook(int memberId, long isbm)
         {
-            if (members.ContainsKey(memberID))
+            Member member = members[memberId];
+            if (!IsBookExist(isbm, out Book book))
+                return "Book is not exist!!";
+            if (IsBorrowedBook(book))
+                return "Book is borrowed!!";
+            if (member.BorrowedBook == false)
             {
-                member = members[memberID];
-                return true;
+                member.BorrowedBook = true;
+                ListOfBooksForEachPerson.Add(member.Id, new List<long>());
+            }
+            ListOfBooksForEachPerson[member.Id].Add(book.Isbmn);
+            borrowedIsbns.Add(isbm);
+            book.IsAvailable = false;
+            return $"The book {book.Title} was lent to {member.Name}.";
         }
-            else
+        //internal static string ReturnBook(Member member, Book book)
+        //{
+        //    if (!IsBorrowedBook)
+        //}
+        private static bool IsBookExist(Book book) => books.ContainsKey(book.Isbmn);
+        private static bool IsBookExist(long isbm,out Book book)
         {
-                member = new Member();
+            if (books.ContainsKey(isbm))
+            {
+                book = books[isbm];
+                return true;
+            }
+            else
+            {
+                book = new Book();
                 return false;
             }
         }
