@@ -1,12 +1,13 @@
 ﻿namespace LibraryManagementSystem
 {
-    internal struct Member
+    internal class Member
     {
         internal int Id;
         internal string Name;
-        internal bool BorrowedBook = false;
+        internal bool BorrowedBook;
         public Member(int id, string name)
         {
+            BorrowedBook = false;
             Id = id;
             Name = name;
         }

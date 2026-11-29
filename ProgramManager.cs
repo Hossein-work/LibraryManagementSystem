@@ -36,11 +36,35 @@ namespace LibraryManagementSystem
             Member member = new Member(id, name);
             return member;
         }
-        internal static void BorrowedBookM()
+        internal static void LoginM()
         {
             OutPutManager.Print("Please enter the ID of the person in question:");
             int id = InputeManager.RangeInput(0, int.MaxValue);
-            OutPutManager.Print( Library.ShowPersonBooks(id),ConsoleColor.White);
+            if (Library.Login(id))
+            {
+                OutPutManager.Print("""
+                    Please select the desired operation:
+                    1. Borrow
+                    2. Return
+                    """);
+                byte input = InputeManager.RangeInput<byte>(1, 2);
+                if (input == 1)
+                    BorrowedBookM(id);
+                else ReturnBookM();
+            }
+            else OutPutManager.Print("Member is not exist!!",ConsoleColor.Red);
+            
+        }
+        private static void BorrowedBookM(int id)
+        {
+            
+            bool b = Library.PermissionToLendBooks(out string message, id);
+            OutPutManager.Print(message, ConsoleColor.Yellow);
+            if (b == true)
+            {
+                long isbmn = Tools.GetIsbm();
+                OutPutManager.Print(Library.BorrowBook(id, isbmn));
+            }
         }
 
     }
