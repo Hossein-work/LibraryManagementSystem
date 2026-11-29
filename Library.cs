@@ -3,7 +3,7 @@ namespace LibraryManagementSystem
     internal class Library
     {
         private static Dictionary<long, Book> books = new Dictionary<long, Book>();
-        private static Dictionary<int,List<long>> ListOfBooksForEachPerson = 
+        private static Dictionary<int, List<long>> ListOfBooksForEachPerson =
             new Dictionary<int, List<long>>();
         private static Dictionary<int, Member> members = new Dictionary<int, Member>();
         private static HashSet<string> borroweds = new HashSet<string>();
@@ -28,6 +28,25 @@ namespace LibraryManagementSystem
                 return "Operation was succesfully!!";
             }
         }
+        internal static bool Login(int memberId)
+        {
+            if (!IsMemberExist(memberId))
+            {
+                return false;
+            }
+            return true;
+        }
+        internal static bool PermissionToLendBooks(out string message, int memberId)
+        {
+            Member member = members[memberId];
+            if (member.BorrowedBook == false)
+            {
+                message = "This person has not borrowed a book.";
+            return true;
+        }
+            message = ShowPersonBooks(memberId);
+            return true;
+        }
         internal static string ShowPersonBooks(int memberId)
         {
             if (!IsMemberExist(memberId,out Member member))
@@ -36,8 +55,8 @@ namespace LibraryManagementSystem
                 return "This person has not borrowed a book.";
             string booksList = string.Empty;
             int counter = 1;
-            foreach(long isbmn in ListOfBooksForEachPerson[memberId])
-                booksList += counter + ". " + books[isbmn].Title+ '\n';
+            foreach (long isbmn in ListOfBooksForEachPerson[memberId])
+                booksList += $"{counter}. {books[isbmn].Title}| isbmn : {isbmn}\n";
             return booksList;
         }
         private static bool IsBookExist(in Book book) => books.ContainsKey(book.Isbmn);
@@ -55,6 +74,8 @@ namespace LibraryManagementSystem
                 return false;
             }
         }
-        private static bool IsBorrowedBook(Book book) => borroweds.Contains(book.Isbmn.ToString());
+        private static bool IsBorrowedBook(Book book) => borrowedIsbns.Contains(book.Isbmn);
+        private static bool IsMemberExist(in int memberID) => members.ContainsKey(memberID);
+
     }
 }
