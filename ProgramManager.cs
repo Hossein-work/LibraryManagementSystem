@@ -64,6 +64,8 @@ namespace LibraryManagementSystem
             {
                 OutPutManager.Print("Please enter book's number :");
                 int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO.Count);
+                message = Library.ReturnBook(input, memberId);
+                OutPutManager.Print(message);
             }
         }
 

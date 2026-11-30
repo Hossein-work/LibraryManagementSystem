@@ -4,7 +4,7 @@ using System.Text;
 
 namespace LibraryManagementSystem
 {
-    internal struct Book
+    internal class Book
     {
         internal long Isbmn;
         internal string Title;

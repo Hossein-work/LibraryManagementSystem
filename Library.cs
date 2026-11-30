@@ -22,7 +22,7 @@
         }
         internal static string AddBook(Book book)
         {
-            if (IsBookExist(book))
+            if (IsBookExist(book.Isbmn))
                 return "Book is exist";
             else
             {
@@ -60,8 +60,9 @@
         internal static string BorrowBook(int memberId, long isbm)
         {
             Member member = members[memberId];
-            if (!IsBookExist(isbm, out Book book))
+            if (!IsBookExist(isbm))
                 return "Book is not exist!!";
+            Book book = books[isbm];
             if (IsBorrowedBook(book))
                 return "Book is borrowed!!";
             if (member.BorrowedBook == false)
@@ -74,25 +75,18 @@
             book.IsAvailable = false;
             return $"The book {book.Title} was lent to {member.Name}.";
         }
-        //internal static string ReturnBook(Member member, Book book)
-        //{
-        //    if (!IsBorrowedBook)
-        //}
-        private static bool IsBookExist(Book book) => books.ContainsKey(book.Isbmn);
-        private static bool IsBookExist(long isbm,out Book book)
+        internal static string ReturnBook(int input, int memberId)
         {
-            if (books.ContainsKey(isbm))
-            {
-                book = books[isbm];
-                return true;
-            }
-            else
-            {
-                book = new Book();
-                return false;
-            }
+            long isbm = ListOfBooksForEachPerson[memberId][input - 1];
+            ListOfBooksForEachPerson[memberId].RemoveAt(input - 1);
+            borrowedIsbns.Remove(isbm);
+            books[isbm].IsAvailable = true;
+            if (ListOfBooksForEachPerson[memberId].Count == 0)
+                members[memberId].BorrowedBook = false;
+            return "The book was returned to the library.";
         }
-        private static bool IsBorrowedBook(Book book) => borrowedIsbns.Contains(book.Isbmn);
+        private static bool IsBookExist(long isbm) => books.ContainsKey(isbm);
+        private static bool IsBorrowedBook(in Book book) => borrowedIsbns.Contains(book.Isbmn);
         private static bool IsMemberExist(in int memberID) => members.ContainsKey(memberID);
 
     }
