@@ -50,20 +50,32 @@ namespace LibraryManagementSystem
                 byte input = InputeManager.RangeInput<byte>(1, 2);
                 if (input == 1)
                     BorrowedBookM(id);
-                else ReturnBookM();
+                else ReturnBookM(id);
             }
             else OutPutManager.Print("Member is not exist!!",ConsoleColor.Red);
             
         }
-        private static void BorrowedBookM(int id)
+
+        private static void ReturnBookM(int memberId)
+        {
+            bool b = Library.PermissionToLendAndReturnBooks(out string message, memberId,false);
+            OutPutManager.Print(message, ConsoleColor.Yellow);
+            if (b == true)
+            {
+                OutPutManager.Print("Please enter book's number :");
+                int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO.Count);
+            }
+        }
+
+        private static void BorrowedBookM(int memberId)
         {
             
-            bool b = Library.PermissionToLendBooks(out string message, id);
+            bool b = Library.PermissionToLendAndReturnBooks(out string message, memberId,true);
             OutPutManager.Print(message, ConsoleColor.Yellow);
             if (b == true)
             {
                 long isbmn = Tools.GetIsbm();
-                OutPutManager.Print(Library.BorrowBook(id, isbmn));
+                OutPutManager.Print(Library.BorrowBook(memberId, isbmn));
             }
         }
 

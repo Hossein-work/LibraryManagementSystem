@@ -5,6 +5,8 @@
         private static Dictionary<long, Book> books = new Dictionary<long, Book>();
         private static Dictionary<int, List<long>> ListOfBooksForEachPerson =
             new Dictionary<int, List<long>>();
+        internal static IReadOnlyDictionary<int, List<long>> ListOfBooksForEachPersonRO
+        { get => ListOfBooksForEachPerson.AsReadOnly(); }
         private static Dictionary<int, Member> members = new Dictionary<int, Member>();
         private static HashSet<long> borrowedIsbns = new HashSet<long>();
 
@@ -36,13 +38,13 @@
             }
             return true;
         }
-        internal static bool PermissionToLendBooks(out string message, int memberId)
+        internal static bool PermissionToLendAndReturnBooks(out string message, int memberId,bool outPutBoolian)
         {
             Member member = members[memberId];
             if (member.BorrowedBook == false)
             {
                 message = "This person has not borrowed a book.";
-                return true;
+                return outPutBoolian;
             }
             message = ShowPersonBooks(memberId);
             return true;
