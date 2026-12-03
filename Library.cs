@@ -89,5 +89,12 @@
         private static bool IsBorrowedBook(in Book book) => borrowedIsbns.Contains(book.Isbmn);
         private static bool IsMemberExist(in int memberID) => members.ContainsKey(memberID);
 
+        internal static void SaveAllData()
+        {
+            SaveSystem.SaveData("books", books);
+            SaveSystem.SaveData("ListOfBooksForEachPerson", ListOfBooksForEachPerson);
+            SaveSystem.SaveData("members", members);
+            SaveSystem.SaveData("borrowedIsbns", borrowedIsbns);
+        }
     }
 }

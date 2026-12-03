@@ -33,5 +33,7 @@ while (true)
     OutPutManager.Print("Do you continue?");
     string? DYC = Console.ReadLine();
     if (DYC?.ToLower() == "no")
+    {
+        Library.SaveAllData();
         return;
 }
