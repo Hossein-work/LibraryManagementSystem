@@ -8,6 +8,7 @@ string[] functionList =
     "Show all members ",
     "Deposit a book",
 };
+Library.LoadAllData();
 OutPutManager.Welcome();
 while (true)
 {
@@ -36,4 +37,5 @@ while (true)
     {
         Library.SaveAllData();
         return;
+    }
 }

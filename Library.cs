@@ -96,5 +96,12 @@
             SaveSystem.SaveData("members", members);
             SaveSystem.SaveData("borrowedIsbns", borrowedIsbns);
         }
+        internal static void LoadAllData()
+        {
+            SaveSystem.LoadData("books",ref books);
+            SaveSystem.LoadData("ListOfBooksForEachPerson",ref ListOfBooksForEachPerson);
+            SaveSystem.LoadData("members",ref members);
+            SaveSystem.LoadData("borrowedIsbns",ref borrowedIsbns);
+        }
     }
 }
