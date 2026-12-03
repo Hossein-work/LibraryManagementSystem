@@ -7,11 +7,11 @@ namespace LibraryManagementSystem
     internal class Book
     {
         private long isbmn;
-        internal string Title;
-        internal string Author;
-        internal bool IsAvailable;
+        public string Title;
+        public string Author;
+        public bool IsAvailable;
 
-        internal long Isbmn { get => isbmn;
+        public long Isbmn { get => isbmn;
             set
             {
                 if (value > 9999999999999 || value < 10000000000)

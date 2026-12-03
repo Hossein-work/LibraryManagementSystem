@@ -6,35 +6,55 @@ namespace LibraryManagementSystem
     {
         internal static void RegisterBookM()
         {
-            Book book = GetBook();
-            string message = Library.AddBook(book);
-            OutPutManager.Print(message);
+            Book? book = GetBook();
+            string message = string.Empty;
+            if (book == null)
+                message = "Book is exist!";
+            else
+                message = Library.AddBook(book);
+
+            OutPutManager.Print(message, ConsoleColor.Yellow);
         }
 
         internal static void RegisterMemberM()
         {
-            Member member = GetMember();
-            string message = Library.RegisterMember(member);
-            OutPutManager.Print(message);
+            Member? member = GetMember();
+            string message = string.Empty;
+            if (member == null)
+                message = "Member is exist!";
+            else
+                message = Library.RegisterMember(member);
+
+            OutPutManager.Print(message, ConsoleColor.Yellow);
         }
-        private static Book GetBook()
+        private static Book? GetBook()
         {
             long isbmn = Tools.GetIsbm();
-            OutPutManager.Print("Pleas enter title of new book :");
-            string? title = Console.ReadLine();
-            OutPutManager.Print("Please enter author of new book :");
-            string? author = Console.ReadLine();
-            Book book = new Book(isbmn, title, author);
-            return book;
+            if (Library.IsBookExist(isbmn))
+                return null;
+            else
+            {
+                OutPutManager.Print("Pleas enter title of new book :");
+                string? title = Console.ReadLine();
+                OutPutManager.Print("Please enter author of new book :");
+                string? author = Console.ReadLine();
+                Book book = new Book(isbmn, title, author);
+                return book;
+            }
         }
-        private static Member GetMember()
+        private static Member? GetMember()
         {
-            OutPutManager.Print("Pleas enter name of new member :");
-            string? name = Console.ReadLine();
             OutPutManager.Print("Please enter id of new member :");
             int id = InputeManager.RangeInput(0, int.MaxValue);
-            Member member = new Member(id, name);
-            return member;
+            if (Library.IsMemberExist(id))
+                return null;
+            else
+            {
+                OutPutManager.Print("Pleas enter name of new member :");
+                string? name = Console.ReadLine();
+                Member member = new Member(id, name);
+                return member;
+            }
         }
         internal static void LoginM()
         {
@@ -42,43 +62,47 @@ namespace LibraryManagementSystem
             int id = InputeManager.RangeInput(0, int.MaxValue);
             if (Library.Login(id))
             {
-                OutPutManager.Print("""
+                string message = Library.ShowPersonBooks(id);
+                bool check = Library.IsBorrowedBookPerson(id);
+                OutPutManager.Print(Library.Members[id].Name, ConsoleColor.Yellow);
+                if (check)
+                    OutPutManager.Print("This person's book list is : \n" + message, ConsoleColor.Yellow);
+                else OutPutManager.Print("This person has not borrowed a book.",ConsoleColor.Yellow);
+
+                string c = !check ? "(This option is not available.)" : "";
+                OutPutManager.Print($"""
                     Please select the desired operation:
                     1. Borrow
-                    2. Return
+                    2. Return {c}
                     """);
                 byte input = InputeManager.RangeInput<byte>(1, 2);
                 if (input == 1)
                     BorrowedBookM(id);
-                else ReturnBookM(id);
+                else
+                {
+                    if (check)
+                        ReturnBookM(id);
+                    else
+                        OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Red);
+                }
             }
-            else OutPutManager.Print("Member is not exist!!",ConsoleColor.Red);
-            
-        }
+            else OutPutManager.Print("Member is not exist!!", ConsoleColor.Red);
 
+        }
         private static void ReturnBookM(int memberId)
         {
-            bool b = Library.PermissionToLendAndReturnBooks(out string message, memberId,false);
-            OutPutManager.Print(message, ConsoleColor.Yellow);
-            if (b == true)
-            {
-                OutPutManager.Print("Please enter book's number :");
-                int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO.Count);
-                message = Library.ReturnBook(input, memberId);
-                OutPutManager.Print(message);
-            }
+            string message = string.Empty;
+            OutPutManager.Print("Please enter book's number :");
+            int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO.Count);
+            message = Library.ReturnBook(input, memberId);
+            OutPutManager.Print(message);
+
         }
 
         private static void BorrowedBookM(int memberId)
         {
-            
-            bool b = Library.PermissionToLendAndReturnBooks(out string message, memberId,true);
-            OutPutManager.Print(message, ConsoleColor.Yellow);
-            if (b == true)
-            {
-                long isbmn = Tools.GetIsbm();
-                OutPutManager.Print(Library.BorrowBook(memberId, isbmn));
-            }
+            long isbmn = Tools.GetIsbm();
+            OutPutManager.Print(Library.BorrowBook(memberId, isbmn));
         }
 
     }

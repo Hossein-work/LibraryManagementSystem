@@ -8,6 +8,7 @@
         internal static IReadOnlyDictionary<int, List<long>> ListOfBooksForEachPersonRO
         { get => ListOfBooksForEachPerson.AsReadOnly(); }
         private static Dictionary<int, Member> members = new Dictionary<int, Member>();
+        internal static IReadOnlyDictionary<int, Member> Members { get => members; }
         private static HashSet<long> borrowedIsbns = new HashSet<long>();
 
         internal static string RegisterMember(Member member)
@@ -22,13 +23,9 @@
         }
         internal static string AddBook(Book book)
         {
-            if (IsBookExist(book.Isbmn))
-                return "Book is exist";
-            else
-            {
-                books.Add(book.Isbmn, book);
-                return "Operation was succesfully!!";
-            }
+            books.Add(book.Isbmn, book);
+            return "Operation was succesfully!!";
+
         }
         internal static bool Login(int memberId)
         {
@@ -38,17 +35,7 @@
             }
             return true;
         }
-        internal static bool PermissionToLendAndReturnBooks(out string message, int memberId,bool outPutBoolian)
-        {
-            Member member = members[memberId];
-            if (member.BorrowedBook == false)
-            {
-                message = "This person has not borrowed a book.";
-                return outPutBoolian;
-            }
-            message = ShowPersonBooks(memberId);
-            return true;
-        }
+
         internal static string ShowPersonBooks(int memberId)
         {
             string booksList = string.Empty;
@@ -85,9 +72,10 @@
                 members[memberId].BorrowedBook = false;
             return "The book was returned to the library.";
         }
-        private static bool IsBookExist(long isbm) => books.ContainsKey(isbm);
+        internal static bool IsBookExist(long isbm) => books.ContainsKey(isbm);
         private static bool IsBorrowedBook(in Book book) => borrowedIsbns.Contains(book.Isbmn);
-        private static bool IsMemberExist(in int memberID) => members.ContainsKey(memberID);
+        internal static bool IsMemberExist(in int memberId) => members.ContainsKey(memberId);
+        internal static bool IsBorrowedBookPerson(in int memberId) => members[memberId].BorrowedBook;
 
         internal static void SaveAllData()
         {
@@ -98,10 +86,10 @@
         }
         internal static void LoadAllData()
         {
-            SaveSystem.LoadData("books",ref books);
-            SaveSystem.LoadData("ListOfBooksForEachPerson",ref ListOfBooksForEachPerson);
-            SaveSystem.LoadData("members",ref members);
-            SaveSystem.LoadData("borrowedIsbns",ref borrowedIsbns);
+            SaveSystem.LoadData("books", ref books);
+            SaveSystem.LoadData("ListOfBooksForEachPerson", ref ListOfBooksForEachPerson);
+            SaveSystem.LoadData("members", ref members);
+            SaveSystem.LoadData("borrowedIsbns", ref borrowedIsbns);
         }
     }
 }
