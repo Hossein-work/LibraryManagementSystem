@@ -24,6 +24,7 @@ while (true)
             ProgramManager.RegisterMemberM();
             break;
         case 3:
+            ProgramManager.ShowAllMemberM();
             break;
         case 4:
             ProgramManager.LoginM();

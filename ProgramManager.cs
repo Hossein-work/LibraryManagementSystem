@@ -62,12 +62,15 @@ namespace LibraryManagementSystem
             int id = InputeManager.RangeInput(0, int.MaxValue);
             if (Library.Login(id))
             {
-                string message = Library.ShowPersonBooks(id);
+                
                 bool check = Library.IsBorrowedBookPerson(id);
-                OutPutManager.Print(Library.Members[id].Name, ConsoleColor.Yellow);
+                OutPutManager.Print(Library.MembersRO[id].Name, ConsoleColor.Yellow);
                 if (check)
+                {
+                    string message = Library.ShowPersonBooks(id);
                     OutPutManager.Print("This person's book list is : \n" + message, ConsoleColor.Yellow);
-                else OutPutManager.Print("This person has not borrowed a book.",ConsoleColor.Yellow);
+                }
+                else OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Yellow);
 
                 string c = !check ? "(This option is not available.)" : "";
                 OutPutManager.Print($"""
@@ -105,5 +108,10 @@ namespace LibraryManagementSystem
             OutPutManager.Print(Library.BorrowBook(memberId, isbmn));
         }
 
+        internal static void ShowAllMemberM()
+        {
+            string message = Library.ShowAllMember();
+            OutPutManager.Print(message,ConsoleColor.Yellow);
+        }
     }
 }

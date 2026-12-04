@@ -8,22 +8,25 @@
         internal static IReadOnlyDictionary<int, List<long>> ListOfBooksForEachPersonRO
         { get => ListOfBooksForEachPerson.AsReadOnly(); }
         private static Dictionary<int, Member> members = new Dictionary<int, Member>();
-        internal static IReadOnlyDictionary<int, Member> Members { get => members; }
+        internal static IReadOnlyDictionary<int, Member> MembersRO { get => members; }
         private static HashSet<long> borrowedIsbns = new HashSet<long>();
 
         internal static string RegisterMember(Member member)
         {
             if (members.ContainsKey(member.Id))
-                return "Member is exist";
+                return "Id is exist";
             else
             {
                 members.Add(member.Id, member);
+                SaveSystem.SaveData("members", members);
                 return "Operation was succesfully!!";
             }
         }
         internal static string AddBook(Book book)
         {
             books.Add(book.Isbmn, book);
+            SaveSystem.SaveData("books", books);
+
             return "Operation was succesfully!!";
 
         }
@@ -60,6 +63,7 @@
             ListOfBooksForEachPerson[member.Id].Add(book.Isbmn);
             borrowedIsbns.Add(isbm);
             book.IsAvailable = false;
+            SaveAllData();
             return $"The book {book.Title} was lent to {member.Name}.";
         }
         internal static string ReturnBook(int input, int memberId)
@@ -70,6 +74,7 @@
             books[isbm].IsAvailable = true;
             if (ListOfBooksForEachPerson[memberId].Count == 0)
                 members[memberId].BorrowedBook = false;
+            SaveAllData();
             return "The book was returned to the library.";
         }
         internal static bool IsBookExist(long isbm) => books.ContainsKey(isbm);
@@ -90,6 +95,31 @@
             SaveSystem.LoadData("ListOfBooksForEachPerson", ref ListOfBooksForEachPerson);
             SaveSystem.LoadData("members", ref members);
             SaveSystem.LoadData("borrowedIsbns", ref borrowedIsbns);
+        }
+
+        internal static string ShowAllMember()
+        {
+
+            int n = members.Count;
+            string message = string.Empty;
+            int counter = 1;
+            foreach (var value in members.Values)
+            {
+
+
+                message += $"\n{counter}. {value.Name} | ID : {value.Id}\n";
+                if (value.BorrowedBook == false)
+                    message += "This person has not borrowed a book.\n";
+                else
+                {
+                    message += "List of books :\n";
+                    foreach (long isbn in ListOfBooksForEachPerson[value.Id])
+                        message += books[isbn].Title + '\n';
+                }
+
+                counter++;
+            }
+            return message;
         }
     }
 }
