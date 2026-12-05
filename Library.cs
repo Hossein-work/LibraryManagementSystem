@@ -44,7 +44,11 @@
             string booksList = string.Empty;
             int counter = 1;
             foreach (long isbmn in ListOfBooksForEachPerson[memberId])
-                booksList += $"{counter}. {books[isbmn].Title}| isbmn : {isbmn}\n";
+            {
+                booksList += $"{counter}. {books[isbmn].Title} | isbmn : {isbmn}\n";
+                counter++;
+            }
+
             return booksList;
         }
         internal static string BorrowBook(int memberId, long isbm)
@@ -119,6 +123,21 @@
 
                 counter++;
             }
+            return message;
+        }
+
+        internal static string ShowAllBooks()
+        {
+            string message = "List of All books :";
+            int counter = 1;
+            foreach (Book book in books.Values)
+            {
+                message += $"\n{counter}. {book.Title} [ISBN : {book.Isbmn}]";
+                string status = book.IsAvailable ? "Available" : "Deposit";
+                message += $" ({status})";
+                counter++;
+            }
+
             return message;
         }
     }

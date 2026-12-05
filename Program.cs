@@ -7,6 +7,7 @@ string[] functionList =
     "Register a member ",
     "Show all members ",
     "Deposit a book",
+    "Show All books",
 };
 Library.LoadAllData();
 OutPutManager.Welcome();
@@ -28,6 +29,9 @@ while (true)
             break;
         case 4:
             ProgramManager.LoginM();
+            break;
+        case 5:
+            ProgramManager.ShowAllBooksM();
             break;
     }
 

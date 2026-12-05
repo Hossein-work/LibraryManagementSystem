@@ -113,5 +113,10 @@ namespace LibraryManagementSystem
             string message = Library.ShowAllMember();
             OutPutManager.Print(message,ConsoleColor.Yellow);
         }
+        internal static void ShowAllBooksM()
+        {
+            string message = Library.ShowAllBooks();
+            OutPutManager.Print(message, ConsoleColor.Yellow);
+        }
     }
 }

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LibraryManagementSystem
+﻿namespace LibraryManagementSystem
 {
     internal class Book
     {
@@ -25,7 +21,7 @@ namespace LibraryManagementSystem
             Isbmn = isbmn;
             Title = title;
             Author = author;
-            IsAvailable = false;
+            IsAvailable = true;
         }
     }
 }
