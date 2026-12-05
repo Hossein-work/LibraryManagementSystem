@@ -6,7 +6,7 @@ string[] functionList =
     "Register a book ",
     "Register a member ",
     "Show all members ",
-    "Deposit a book",
+    "Login member",
     "Show All books",
 };
 Library.LoadAllData();

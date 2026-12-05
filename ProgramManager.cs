@@ -62,41 +62,56 @@ namespace LibraryManagementSystem
             int id = InputeManager.RangeInput(0, int.MaxValue);
             if (Library.Login(id))
             {
-                
-                bool check = Library.IsBorrowedBookPerson(id);
-                OutPutManager.Print(Library.MembersRO[id].Name, ConsoleColor.Yellow);
-                if (check)
-                {
-                    string message = Library.ShowPersonBooks(id);
-                    OutPutManager.Print("This person's book list is : \n" + message, ConsoleColor.Yellow);
-                }
-                else OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Yellow);
-
-                string c = !check ? "(This option is not available.)" : "";
                 OutPutManager.Print($"""
                     Please select the desired operation:
-                    1. Borrow
-                    2. Return {c}
+                    1. Borrowing and Returning
+                    2. Reservation And Dereservation
                     """);
                 byte input = InputeManager.RangeInput<byte>(1, 2);
                 if (input == 1)
-                    BorrowedBookM(id);
+                    BorrowingAndReturning(id);
                 else
-                {
-                    if (check)
-                        ReturnBookM(id);
-                    else
-                        OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Red);
-                }
+                    ReservationAndDereservation(id);
             }
             else OutPutManager.Print("Member is not exist!!", ConsoleColor.Red);
+        }
+        private static void ReservationAndDereservation(int id)
+        {
 
+        }
+        private static void BorrowingAndReturning(int id)
+        {
+            bool IsBorrowed = Library.IsBorrowedBookPerson(id);
+            OutPutManager.Print(Library.MembersRO[id].Name, ConsoleColor.Yellow);
+            if (IsBorrowed)
+            {
+                string message = Library.ShowPersonBooks(id);
+                OutPutManager.Print("This person's book list is : \n" + message, ConsoleColor.Yellow);
+            }
+            else OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Yellow);
+
+            string c = !IsBorrowed ? "(This option is not available.)" : "";
+            OutPutManager.Print($"""
+                Please select the desired operation:
+                1. Borrow
+                2. Return {c}
+                """);
+            byte input = InputeManager.RangeInput<byte>(1, 2);
+            if (input == 1)
+                BorrowedBookM(id);
+            else
+            {
+                if (IsBorrowed)
+                    ReturnBookM(id);
+                else
+                    OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Red);
+            }
         }
         private static void ReturnBookM(int memberId)
         {
             string message = string.Empty;
             OutPutManager.Print("Please enter book's number :");
-            int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO.Count);
+            int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO[memberId].Count);
             message = Library.ReturnBook(input, memberId);
             OutPutManager.Print(message);
 
@@ -111,7 +126,7 @@ namespace LibraryManagementSystem
         internal static void ShowAllMemberM()
         {
             string message = Library.ShowAllMember();
-            OutPutManager.Print(message,ConsoleColor.Yellow);
+            OutPutManager.Print(message, ConsoleColor.Yellow);
         }
         internal static void ShowAllBooksM()
         {
