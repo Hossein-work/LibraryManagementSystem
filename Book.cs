@@ -6,6 +6,7 @@
         public string Title;
         public string Author;
         public bool IsAvailable;
+        public Member? Borrower;
 
         public long Isbmn { get => isbmn;
             set
@@ -21,7 +22,18 @@
             Isbmn = isbmn;
             Title = title;
             Author = author;
+            DefaultValue();
+        }
+
+        public void DefaultValue()
+        {
             IsAvailable = true;
+            Borrower = null;
+        }
+        public void GetValue(bool isAvailable, Member borrower)
+        {
+            IsAvailable = isAvailable;
+            Borrower = borrower;
         }
     }
 }

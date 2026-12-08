@@ -67,7 +67,7 @@
             }
             ListOfBooksForEachPerson[member.Id].Add(book.Isbmn);
             borrowedIsbns.Add(isbm);
-            book.IsAvailable = false;
+            book.GetValue(false, member);
             SaveAllData();
             return $"The book {book.Title} was lent to {member.Name}.";
         }
@@ -81,7 +81,7 @@
                 ListOfBooksForEachPerson.Remove(memberId);
             }
             borrowedIsbns.Remove(isbm);
-            books[isbm].IsAvailable = true;
+            books[isbm].DefaultValue();
             SaveAllData();
             return "The book was returned to the library.";
         }
@@ -138,7 +138,7 @@
             foreach (Book book in books.Values)
             {
                 message += $"\n{counter}. {book.Title} [ISBN : {book.Isbmn}]";
-                string status = book.IsAvailable ? "Available" : "Deposit";
+                string status = book.IsAvailable ? "Available" : $"Deposited by {book.Borrower.Name}[ID : {book.Borrower.Id}]";
                 message += $" ({status})";
                 counter++;
             }
@@ -155,12 +155,23 @@
             }
             else
             {
-                if (reservationsByIsbn.ContainsKey(isbn))
-                    reservationsByIsbn[isbn].Enqueue(id);
-                else reservationsByIsbn.Add(isbn, new Queue<int>());
+                if (!ListOfBooksForEachPerson[id].Contains(isbn))
+                {
+                    if (reservationsByIsbn.ContainsKey(isbn))
+                    {
+                        if (!reservationsByIsbn[isbn].Contains(id))
+                        {
+                            reservationsByIsbn[isbn].Enqueue(id);
+                        }
+                        else return $"This book has already been reserved for this person. ({members[id].Name} " +
+                                $"is number {reservationsByIsbn[isbn].Count} in the queue).";
+                    }
+                    else reservationsByIsbn.Add(isbn, new Queue<int>(id));
+                }
+                else return "This person has already borrowed this book and cannot reserve it again.";
 
                 return $"The book {books[isbn].Title} was reserved for {members[id].Name} ({members[id].Name} " +
-                    $"is number {reservationsByIsbn.Count} in the queue).";
+                    $"is number {reservationsByIsbn[isbn].Count} in the queue).";
             }
         }
     }
