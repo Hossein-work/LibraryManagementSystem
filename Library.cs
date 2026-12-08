@@ -19,6 +19,7 @@
             else
             {
                 members.Add(member.Id, member);
+                ListOfBooksForEachPerson.Add(member.Id, new List<long>());
                 SaveSystem.SaveData("members", members);
                 return "Operation was succesfully!!";
             }
@@ -26,8 +27,9 @@
         internal static string AddBook(Book book)
         {
             books.Add(book.Isbmn, book);
+            reservationsByIsbn.Add(book.Isbmn, new Queue<int>());
             SaveSystem.SaveData("books", books);
-
+            SaveSystem.SaveData("reservationsByIsbn", reservationsByIsbn);
             return "Operation was succesfully!!";
 
         }
@@ -60,12 +62,8 @@
             Book book = books[isbm];
             if (IsBorrowedBook(book))
                 return "Book is borrowed!!";
-            if (member.BorrowedBook == false)
-            {
-                member.BorrowedBook = true;
-                ListOfBooksForEachPerson.Add(member.Id, new List<long>());
-            }
-            ListOfBooksForEachPerson[member.Id].Add(book.Isbmn);
+            ListOfBooksForEachPerson[memberId].Add(isbm);
+            member.BorrowedBook = true;
             borrowedIsbns.Add(isbm);
             book.GetValue(false, member);
             SaveAllData();
@@ -73,17 +71,26 @@
         }
         internal static string ReturnBook(int input, int memberId)
         {
-            long isbm = ListOfBooksForEachPerson[memberId][input - 1];
+            long isbn = ListOfBooksForEachPerson[memberId][input - 1];
             ListOfBooksForEachPerson[memberId].RemoveAt(input - 1);
-            if (ListOfBooksForEachPerson[memberId].Count == 0)
-            {
-                members[memberId].BorrowedBook = false;
-                ListOfBooksForEachPerson.Remove(memberId);
-            }
-            borrowedIsbns.Remove(isbm);
-            books[isbm].DefaultValue();
+            members[memberId].BorrowedBook = false;
+
+
+            borrowedIsbns.Remove(isbn);
+            books[isbn].DefaultValue();
+            string? outPut = AutomaticLending(isbn);
+            string message = outPut + "The book was returned to the library.";
             SaveAllData();
-            return "The book was returned to the library.";
+            return message;
+        }
+        private static string? AutomaticLending(long isbn)
+        {
+            if (reservationsByIsbn.ContainsKey(isbn) && reservationsByIsbn[isbn].Count != 0)
+            {
+                int id = reservationsByIsbn[isbn].Dequeue();
+                return "(Automatic Lending) " + BorrowBook(id, isbn);
+            }
+            return null;
         }
         internal static bool IsBookExist(long isbm) => books.ContainsKey(isbm);
         private static bool IsBorrowedBook(in Book book) => borrowedIsbns.Contains(book.Isbmn);
@@ -97,6 +104,7 @@
             SaveSystem.SaveData("ListOfBooksForEachPerson", ListOfBooksForEachPerson);
             SaveSystem.SaveData("members", members);
             SaveSystem.SaveData("borrowedIsbns", borrowedIsbns);
+            SaveSystem.SaveData("reservationsByIsbn", reservationsByIsbn);
         }
         internal static void LoadAllData()
         {
@@ -104,6 +112,7 @@
             SaveSystem.LoadData("ListOfBooksForEachPerson", ref ListOfBooksForEachPerson);
             SaveSystem.LoadData("members", ref members);
             SaveSystem.LoadData("borrowedIsbns", ref borrowedIsbns);
+            SaveSystem.LoadData("reservationsByIsbn", ref reservationsByIsbn);
         }
 
         internal static string ShowAllMember()
@@ -157,16 +166,12 @@
             {
                 if (!ListOfBooksForEachPerson[id].Contains(isbn))
                 {
-                    if (reservationsByIsbn.ContainsKey(isbn))
+                    if (!reservationsByIsbn[isbn].Contains(id))
                     {
-                        if (!reservationsByIsbn[isbn].Contains(id))
-                        {
-                            reservationsByIsbn[isbn].Enqueue(id);
-                        }
-                        else return $"This book has already been reserved for this person. ({members[id].Name} " +
-                                $"is number {reservationsByIsbn[isbn].Count} in the queue).";
+                        reservationsByIsbn[isbn].Enqueue(id);
                     }
-                    else reservationsByIsbn.Add(isbn, new Queue<int>(id));
+                    else return $"This book has already been reserved for this person. ({members[id].Name} " +
+                            $"is number {reservationsByIsbn[isbn].Count} in the queue).";
                 }
                 else return "This person has already borrowed this book and cannot reserve it again.";
 
