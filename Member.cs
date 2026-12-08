@@ -1,10 +1,13 @@
-﻿namespace LibraryManagementSystem
+﻿using System.Reflection.Metadata;
+
+namespace LibraryManagementSystem
 {
     internal class Member
     {
         private int id;
         public string Name;
         public bool BorrowedBook;
+        public bool bookedBook;
 
         public int Id
         {
@@ -21,6 +24,7 @@
         public Member(int id, string name)
         {
             BorrowedBook = false;
+            bookedBook = false;
             Id = id;
             Name = name;
         }

@@ -3,6 +3,7 @@
     internal class Library
     {
         private static Dictionary<long, Book> books = new Dictionary<long, Book>();
+        private static Dictionary<long, Queue<int>> reservationsByIsbn = new Dictionary<long, Queue<int>>();
         private static Dictionary<int, List<long>> ListOfBooksForEachPerson =
             new Dictionary<int, List<long>>();
         internal static IReadOnlyDictionary<int, List<long>> ListOfBooksForEachPersonRO
@@ -74,10 +75,13 @@
         {
             long isbm = ListOfBooksForEachPerson[memberId][input - 1];
             ListOfBooksForEachPerson[memberId].RemoveAt(input - 1);
+            if (ListOfBooksForEachPerson[memberId].Count == 0)
+            {
+                members[memberId].BorrowedBook = false;
+                ListOfBooksForEachPerson.Remove(memberId);
+            }
             borrowedIsbns.Remove(isbm);
             books[isbm].IsAvailable = true;
-            if (ListOfBooksForEachPerson[memberId].Count == 0)
-                members[memberId].BorrowedBook = false;
             SaveAllData();
             return "The book was returned to the library.";
         }
@@ -85,6 +89,7 @@
         private static bool IsBorrowedBook(in Book book) => borrowedIsbns.Contains(book.Isbmn);
         internal static bool IsMemberExist(in int memberId) => members.ContainsKey(memberId);
         internal static bool IsBorrowedBookPerson(in int memberId) => members[memberId].BorrowedBook;
+        internal static bool IsbookedBookPerson(in int memberId) => members[memberId].bookedBook;
 
         internal static void SaveAllData()
         {
@@ -139,6 +144,24 @@
             }
 
             return message;
+        }
+
+        internal static string ReservationBook(int id, long isbn)
+        {
+            if (books[isbn].IsAvailable == true)
+            {
+                BorrowBook(id, isbn);
+                return $"The book {books[isbn].Title} was available and was lent to {members[id].Name}.";
+            }
+            else
+            {
+                if (reservationsByIsbn.ContainsKey(isbn))
+                    reservationsByIsbn[isbn].Enqueue(id);
+                else reservationsByIsbn.Add(isbn, new Queue<int>());
+
+                return $"The book {books[isbn].Title} was reserved for {members[id].Name} ({members[id].Name} " +
+                    $"is number {reservationsByIsbn.Count} in the queue).";
+            }
         }
     }
 }

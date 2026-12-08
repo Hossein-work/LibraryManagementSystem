@@ -77,8 +77,38 @@ namespace LibraryManagementSystem
         }
         private static void ReservationAndDereservation(int id)
         {
+            bool Isbooked = Library.IsbookedBookPerson(id);
+            OutPutManager.Print(Library.MembersRO[id].Name, ConsoleColor.Yellow);
+
+            string c = !Isbooked ? "(This option is not available.)" : "";
+            OutPutManager.Print($"""
+                Please select the desired operation:
+                1. Reservation
+                2. Dereservation {c}
+                """);
+            byte input = InputeManager.RangeInput<byte>(1, 2);
+            if (input == 1)
+                ReservationBookM(id);
+            else
+            {
+                if (Isbooked)
+                    DereservationBookM(id);
+                else
+                    OutPutManager.Print("This person has not reserved any books.", ConsoleColor.Red);
+            }
+        }
+
+        private static void ReservationBookM(int id)
+        {
+            long isbn = Tools.GetIsbm();
+            OutPutManager.Print(Library.ReservationBook(id, isbn));
+        }
+        private static void DereservationBookM(int id)
+        {
 
         }
+
+
         private static void BorrowingAndReturning(int id)
         {
             bool IsBorrowed = Library.IsBorrowedBookPerson(id);
