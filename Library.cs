@@ -201,6 +201,15 @@
 
             return booksList;
         }
+
+        internal static string DereservationBook(long isbn, int memberId)
+        {
+            reservationsByIsbn[isbn] = reservationsByIsbn[isbn].DelQueue(memberId);
+            listOfReservationBookForEachPerson[memberId].Remove(isbn);
+            if (listOfReservationBookForEachPerson[memberId].Count == 0)
+                members[memberId].bookedBook = false;
+
+            return $"Book {books[isbn].Title} was removed from the list of reserved books {members[memberId].Name}";
         }
     }
 }

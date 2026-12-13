@@ -109,9 +109,14 @@ namespace LibraryManagementSystem
             long isbn = Tools.GetIsbm();
             OutPutManager.Print(Library.ReservationBook(id, isbn));
         }
-        private static void DereservationBookM(int id)
+        private static void DereservationBookM(int memberId)
         {
-
+            string message = string.Empty;
+            OutPutManager.Print("Please enter book's number :");
+            int input = InputeManager.RangeInput(1, Library.listOfReservationBookForEachPersonRO[memberId].Count);
+            long isbn = Library.listOfReservationBookForEachPersonRO[memberId][input-1];
+            message = Library.DereservationBook(isbn, memberId);
+            OutPutManager.Print(message);
         }
 
 
@@ -150,7 +155,6 @@ namespace LibraryManagementSystem
             int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO[memberId].Count);
             message = Library.ReturnBook(input, memberId);
             OutPutManager.Print(message);
-
         }
 
         private static void BorrowedBookM(int memberId)
