@@ -4,6 +4,9 @@
     {
         private static Dictionary<long, Book> books = new Dictionary<long, Book>();
         private static Dictionary<long, Queue<int>> reservationsByIsbn = new Dictionary<long, Queue<int>>();
+        private static Dictionary<int, List<long>> listOfReservationBookForEachPerson = new Dictionary<int, List<long>>();
+        internal static IReadOnlyDictionary<int, List<long>> listOfReservationBookForEachPersonRO
+        { get => listOfReservationBookForEachPerson.AsReadOnly(); }
         private static Dictionary<int, List<long>> ListOfBooksForEachPerson =
             new Dictionary<int, List<long>>();
         internal static IReadOnlyDictionary<int, List<long>> ListOfBooksForEachPersonRO
@@ -20,6 +23,7 @@
             {
                 members.Add(member.Id, member);
                 ListOfBooksForEachPerson.Add(member.Id, new List<long>());
+                listOfReservationBookForEachPerson.Add(member.Id, new List<long>());
                 SaveSystem.SaveData("members", members);
                 return "Operation was succesfully!!";
             }
@@ -73,6 +77,7 @@
         {
             long isbn = ListOfBooksForEachPerson[memberId][input - 1];
             ListOfBooksForEachPerson[memberId].RemoveAt(input - 1);
+            if (ListOfBooksForEachPerson[memberId].Count == 0)
             members[memberId].BorrowedBook = false;
 
 
@@ -85,7 +90,7 @@
         }
         private static string? AutomaticLending(long isbn)
         {
-            if (reservationsByIsbn.ContainsKey(isbn) && reservationsByIsbn[isbn].Count != 0)
+            if (reservationsByIsbn[isbn].Count != 0)
             {
                 int id = reservationsByIsbn[isbn].Dequeue();
                 return "(Automatic Lending) " + BorrowBook(id, isbn);
@@ -105,6 +110,7 @@
             SaveSystem.SaveData("members", members);
             SaveSystem.SaveData("borrowedIsbns", borrowedIsbns);
             SaveSystem.SaveData("reservationsByIsbn", reservationsByIsbn);
+            SaveSystem.SaveData("listOfReservationBookForEachPerson", listOfReservationBookForEachPerson);
         }
         internal static void LoadAllData()
         {
@@ -113,6 +119,7 @@
             SaveSystem.LoadData("members", ref members);
             SaveSystem.LoadData("borrowedIsbns", ref borrowedIsbns);
             SaveSystem.LoadData("reservationsByIsbn", ref reservationsByIsbn);
+            SaveSystem.LoadData("listOfReservationBookForEachPerson", ref listOfReservationBookForEachPerson);
         }
 
         internal static string ShowAllMember()
@@ -168,6 +175,8 @@
                 {
                     if (!reservationsByIsbn[isbn].Contains(id))
                     {
+                        members[id].bookedBook = true;
+                        listOfReservationBookForEachPerson[id].Add(isbn);
                         reservationsByIsbn[isbn].Enqueue(id);
                     }
                     else return $"This book has already been reserved for this person. ({members[id].Name} " +
@@ -178,6 +187,20 @@
                 return $"The book {books[isbn].Title} was reserved for {members[id].Name} ({members[id].Name} " +
                     $"is number {reservationsByIsbn[isbn].Count} in the queue).";
             }
+        }
+
+        internal static string ShowReservedBooks(int memberId)
+        {
+            string booksList = string.Empty;
+            int counter = 1;
+            foreach (long isbmn in listOfReservationBookForEachPerson[memberId])
+            {
+                booksList += $"{counter}. {books[isbmn].Title} | isbmn : {isbmn}\n";
+                counter++;
+            }
+
+            return booksList;
+        }
         }
     }
 }

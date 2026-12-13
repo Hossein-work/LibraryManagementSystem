@@ -79,6 +79,12 @@ namespace LibraryManagementSystem
         {
             bool Isbooked = Library.IsbookedBookPerson(id);
             OutPutManager.Print(Library.MembersRO[id].Name, ConsoleColor.Yellow);
+            if (Isbooked)
+            {
+                string message = Library.ShowReservedBooks(id);
+                OutPutManager.Print("This person's reserved book list is : \n" + message, ConsoleColor.Yellow);
+            }
+            else OutPutManager.Print("This person has not reserved a book.", ConsoleColor.Yellow);
 
             string c = !Isbooked ? "(This option is not available.)" : "";
             OutPutManager.Print($"""
