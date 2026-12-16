@@ -18,7 +18,7 @@ while (true)
     switch (input)
     {
         case 0:
-            break;
+            return;
         case 1:
             ProgramManager.RegisterBookM();
             break;

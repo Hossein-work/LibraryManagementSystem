@@ -8,9 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="ConsoleManager">
-      <HintPath>..\..\ConsoleManager\ConsoleManager\bin\Debug\net10.0\ConsoleManager.dll</HintPath>
-    </Reference>
+    <PackageReference Include="Hossein_ConsoleManager" Version="1.0.0" />
   </ItemGroup>
 
 </Project>

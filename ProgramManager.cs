@@ -120,6 +120,7 @@ namespace LibraryManagementSystem
         {
             long isbn = Tools.GetIsbm();
             OutPutManager.Print(Library.ReservationBook(id, isbn));
+            ReservationAndDereservation(id);
         }
         private static void DereservationBookM(int memberId)
         {
@@ -129,6 +130,7 @@ namespace LibraryManagementSystem
             long isbn = Library.listOfReservationBookForEachPersonRO[memberId][input - 1];
             message = Library.DereservationBook(memberId, isbn);
             OutPutManager.Print(message);
+            ReservationAndDereservation(memberId);
         }
 
 
@@ -170,12 +172,14 @@ namespace LibraryManagementSystem
             int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO[memberId].Count);
             message = Library.ReturnBook(input, memberId);
             OutPutManager.Print(message);
+            BorrowingAndReturning(memberId);
         }
 
         private static void BorrowedBookM(int memberId)
         {
             long isbmn = Tools.GetIsbm();
             OutPutManager.Print(Library.BorrowBook(memberId, isbmn));
+            BorrowingAndReturning(memberId);
         }
 
         internal static void ShowAllMemberM()
