@@ -114,8 +114,8 @@ namespace LibraryManagementSystem
             string message = string.Empty;
             OutPutManager.Print("Please enter book's number :");
             int input = InputeManager.RangeInput(1, Library.listOfReservationBookForEachPersonRO[memberId].Count);
-            long isbn = Library.listOfReservationBookForEachPersonRO[memberId][input-1];
-            message = Library.DereservationBook(isbn, memberId);
+            long isbn = Library.listOfReservationBookForEachPersonRO[memberId][input - 1];
+            message = Library.DereservationBook(memberId, isbn);
             OutPutManager.Print(message);
         }
 
@@ -171,6 +171,12 @@ namespace LibraryManagementSystem
         internal static void ShowAllBooksM()
         {
             string message = Library.ShowAllBooks();
+            OutPutManager.Print(message, ConsoleColor.Yellow);
+        }
+
+        internal static void UndoLastActionM()
+        {
+            string message = Library.UndoLastAction();
             OutPutManager.Print(message, ConsoleColor.Yellow);
         }
     }

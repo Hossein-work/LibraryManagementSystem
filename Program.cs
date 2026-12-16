@@ -8,6 +8,7 @@ string[] functionList =
     "Show all members ",
     "Login member",
     "Show All books",
+    "Undo"
 };
 Library.LoadAllData();
 OutPutManager.Welcome();
@@ -32,6 +33,9 @@ while (true)
             break;
         case 5:
             ProgramManager.ShowAllBooksM();
+            break;
+        case 6:
+            ProgramManager.UndoLastActionM();
             break;
     }
 

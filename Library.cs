@@ -2,6 +2,7 @@
 {
     internal class Library
     {
+        private static Stack<string> lastAction = new Stack<string>();
         private static Dictionary<long, Book> books = new Dictionary<long, Book>();
         private static Dictionary<long, Queue<int>> reservationsByIsbn = new Dictionary<long, Queue<int>>();
         private static Dictionary<int, List<long>> listOfReservationBookForEachPerson = new Dictionary<int, List<long>>();
@@ -58,18 +59,19 @@
 
             return booksList;
         }
-        internal static string BorrowBook(int memberId, long isbm)
+        internal static string BorrowBook(int memberId, long isbn)
         {
             Member member = members[memberId];
-            if (!IsBookExist(isbm))
+            if (!IsBookExist(isbn))
                 return "Book is not exist!!";
-            Book book = books[isbm];
+            Book book = books[isbn];
             if (IsBorrowedBook(book))
                 return "Book is borrowed!!";
-            ListOfBooksForEachPerson[memberId].Add(isbm);
+            ListOfBooksForEachPerson[memberId].Add(isbn);
             member.BorrowedBook = true;
-            borrowedIsbns.Add(isbm);
+            borrowedIsbns.Add(isbn);
             book.GetValue(false, member);
+            lastAction.Push($"Borrow {ListOfBooksForEachPerson[memberId].Count} {memberId}");
             SaveAllData();
             return $"The book {book.Title} was lent to {member.Name}.";
         }
@@ -78,15 +80,20 @@
             long isbn = ListOfBooksForEachPerson[memberId][input - 1];
             ListOfBooksForEachPerson[memberId].RemoveAt(input - 1);
             if (ListOfBooksForEachPerson[memberId].Count == 0)
-            members[memberId].BorrowedBook = false;
+                members[memberId].BorrowedBook = false;
 
 
             borrowedIsbns.Remove(isbn);
             books[isbn].DefaultValue();
             string? outPut = AutomaticLending(isbn);
             string message = outPut + "The book was returned to the library.";
+            lastAction.Push($"Return {memberId} {isbn}");
             SaveAllData();
             return message;
+        }
+        private static void ReturnBookWithISBN()
+        {
+
         }
         private static string? AutomaticLending(long isbn)
         {
@@ -178,6 +185,8 @@
                         members[id].bookedBook = true;
                         listOfReservationBookForEachPerson[id].Add(isbn);
                         reservationsByIsbn[isbn].Enqueue(id);
+                        lastAction.Push($"Reservation {id} {isbn}");
+                        SaveAllData();
                     }
                     else return $"This book has already been reserved for this person. ({members[id].Name} " +
                             $"is number {reservationsByIsbn[isbn].Count} in the queue).";
@@ -202,14 +211,43 @@
             return booksList;
         }
 
-        internal static string DereservationBook(long isbn, int memberId)
+        internal static string DereservationBook(int memberId,long isbn)
         {
             reservationsByIsbn[isbn] = reservationsByIsbn[isbn].DelQueue(memberId);
             listOfReservationBookForEachPerson[memberId].Remove(isbn);
             if (listOfReservationBookForEachPerson[memberId].Count == 0)
                 members[memberId].bookedBook = false;
-
+            lastAction.Push($"Dereservation {memberId} {isbn}");
+            SaveAllData();
             return $"Book {books[isbn].Title} was removed from the list of reserved books {members[memberId].Name}";
+        }
+
+        internal static string UndoLastAction()
+        {
+                string message = string.Empty;
+            if (lastAction.Count > 0)
+            {
+                object[] obj = lastAction.Pop().Split();
+                int a = Convert.ToInt32(obj[1]);
+                long b = Convert.ToInt64(obj[2]);
+                switch (obj[0])
+                {
+                    case "Borrow":
+                        message = ReturnBook(a, (int)b);
+                        break;
+                    case "Return":
+                        message = BorrowBook(a, b);
+                        break;
+                    case "Reservation":
+                        message = DereservationBook(a, b);
+                        break;
+                    case "Dereservation":
+                        message = ReservationBook(a, b);
+                        break;
+                }
+            }
+            else message = "No operation has been performed.";
+            return message;
         }
     }
 }
