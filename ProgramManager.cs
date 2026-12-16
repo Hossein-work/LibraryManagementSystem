@@ -1,4 +1,5 @@
 ﻿using ConsoleManager;
+using System.ComponentModel.Design;
 
 namespace LibraryManagementSystem
 {
@@ -62,19 +63,27 @@ namespace LibraryManagementSystem
             int id = InputeManager.RangeInput(0, int.MaxValue);
             if (Library.Login(id))
             {
-                OutPutManager.Print($"""
-                    Please select the desired operation:
-                    1. Borrowing and Returning
-                    2. Reservation And Dereservation
-                    """);
-                byte input = InputeManager.RangeInput<byte>(1, 2);
-                if (input == 1)
-                    BorrowingAndReturning(id);
-                else
-                    ReservationAndDereservation(id);
+                PermittedActivities(id);
             }
             else OutPutManager.Print("Member is not exist!!", ConsoleColor.Red);
         }
+
+        private static void PermittedActivities(int id)
+        {
+            OutPutManager.Print($"""
+            Please select the desired operation:
+            1. Borrowing and Returning
+            2. Reservation And Dereservation
+            3. Exit
+            """);
+            byte input = InputeManager.RangeInput<byte>(1, 3);
+            if (input == 1)
+                BorrowingAndReturning(id);
+            else if (input == 2)
+                ReservationAndDereservation(id);
+            else return;
+        }
+
         private static void ReservationAndDereservation(int id)
         {
             bool Isbooked = Library.IsbookedBookPerson(id);
@@ -91,17 +100,20 @@ namespace LibraryManagementSystem
                 Please select the desired operation:
                 1. Reservation
                 2. Dereservation {c}
+                3. Exit
                 """);
-            byte input = InputeManager.RangeInput<byte>(1, 2);
+            Exit.Funcs.Push(PermittedActivities);
+            byte input = InputeManager.RangeInput<byte>(1, 3);
             if (input == 1)
                 ReservationBookM(id);
-            else
+            else if (input == 2)
             {
                 if (Isbooked)
                     DereservationBookM(id);
                 else
                     OutPutManager.Print("This person has not reserved any books.", ConsoleColor.Red);
             }
+            else Exit.ExitOperation(id);
         }
 
         private static void ReservationBookM(int id)
@@ -136,17 +148,20 @@ namespace LibraryManagementSystem
                 Please select the desired operation:
                 1. Borrow
                 2. Return {c}
+                3. Exit
                 """);
-            byte input = InputeManager.RangeInput<byte>(1, 2);
+            Exit.Funcs.Push(PermittedActivities);
+            byte input = InputeManager.RangeInput<byte>(1, 3);
             if (input == 1)
                 BorrowedBookM(id);
-            else
+            else if (input == 2)
             {
                 if (IsBorrowed)
                     ReturnBookM(id);
                 else
                     OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Red);
             }
+            else Exit.ExitOperation(id);
         }
         private static void ReturnBookM(int memberId)
         {
