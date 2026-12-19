@@ -30,7 +30,7 @@
             IsAvailable = true;
             Borrower = null;
         }
-        public void GetValue(bool isAvailable, Member borrower)
+        public void SetValue(bool isAvailable, Member borrower)
         {
             IsAvailable = isAvailable;
             Borrower = borrower;

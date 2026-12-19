@@ -170,7 +170,7 @@ namespace LibraryManagementSystem
             string message = string.Empty;
             OutPutManager.Print("Please enter book's number :");
             int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO[memberId].Count);
-            message = Library.ReturnBook(input, memberId);
+            message = Library.ReturnBook(input, memberId,true);
             OutPutManager.Print(message);
             BorrowingAndReturning(memberId);
         }
