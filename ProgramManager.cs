@@ -12,7 +12,7 @@ namespace LibraryManagementSystem
             if (book == null)
                 message = "Book is exist!";
             else
-                message = Library.AddBook(book);
+                message = Program.Library.AddBook(book);
 
             OutPutManager.Print(message, ConsoleColor.Yellow);
         }
@@ -24,14 +24,14 @@ namespace LibraryManagementSystem
             if (member == null)
                 message = "Member is exist!";
             else
-                message = Library.RegisterMember(member);
+                message = Program.Library.RegisterMember(member);
 
             OutPutManager.Print(message, ConsoleColor.Yellow);
         }
         private static Book? GetBook()
         {
-            long isbmn = Tools.GetIsbm();
-            if (Library.IsBookExist(isbmn))
+            long isbn = Tools.GetIsbm();
+            if (Program.Library.IsBookExist(isbn))
                 return null;
             else
             {
@@ -39,7 +39,7 @@ namespace LibraryManagementSystem
                 string? title = Console.ReadLine();
                 OutPutManager.Print("Please enter author of new book :");
                 string? author = Console.ReadLine();
-                Book book = new Book(isbmn, title, author);
+                Book book = new Book(isbn, title, author);
                 return book;
             }
         }
@@ -47,7 +47,7 @@ namespace LibraryManagementSystem
         {
             OutPutManager.Print("Please enter id of new member :");
             int id = InputeManager.RangeInput(0, int.MaxValue);
-            if (Library.IsMemberExist(id))
+            if (Program.Library.IsMemberExist(id))
                 return null;
             else
             {
@@ -61,7 +61,7 @@ namespace LibraryManagementSystem
         {
             OutPutManager.Print("Please enter the ID of the person in question:");
             int id = InputeManager.RangeInput(0, int.MaxValue);
-            if (Library.Login(id))
+            if (Program.Library.Login(id))
             {
                 PermittedActivities(id);
             }
@@ -86,11 +86,11 @@ namespace LibraryManagementSystem
 
         private static void ReservationAndDereservation(int id)
         {
-            bool Isbooked = Library.IsbookedBookPerson(id);
+            bool Isbooked = Program.Library.IsbookedBookPerson(id);
             OutPutManager.Print(Library.MembersRO[id].Name, ConsoleColor.Yellow);
             if (Isbooked)
             {
-                string message = Library.ShowReservedBooks(id);
+                string message = Program.Library.ShowReservedBooks(id);
                 OutPutManager.Print("This person's reserved book list is : \n" + message, ConsoleColor.Yellow);
             }
             else OutPutManager.Print("This person has not reserved a book.", ConsoleColor.Yellow);
@@ -119,7 +119,7 @@ namespace LibraryManagementSystem
         private static void ReservationBookM(int id)
         {
             long isbn = Tools.GetIsbm();
-            OutPutManager.Print(Library.ReservationBook(id, isbn));
+            OutPutManager.Print(Program.Library.ReservationBook(id, isbn));
             ReservationAndDereservation(id);
         }
         private static void DereservationBookM(int memberId)
@@ -128,7 +128,7 @@ namespace LibraryManagementSystem
             OutPutManager.Print("Please enter book's number :");
             int input = InputeManager.RangeInput(1, Library.listOfReservationBookForEachPersonRO[memberId].Count);
             long isbn = Library.listOfReservationBookForEachPersonRO[memberId][input - 1];
-            message = Library.DereservationBook(memberId, isbn);
+            message = Program.Library.DereservationBook(memberId, isbn);
             OutPutManager.Print(message);
             ReservationAndDereservation(memberId);
         }
@@ -136,11 +136,11 @@ namespace LibraryManagementSystem
 
         private static void BorrowingAndReturning(int id)
         {
-            bool IsBorrowed = Library.IsBorrowedBookPerson(id);
+            bool IsBorrowed = Program.Library.IsBorrowedBookPerson(id);
             OutPutManager.Print(Library.MembersRO[id].Name, ConsoleColor.Yellow);
             if (IsBorrowed)
             {
-                string message = Library.ShowPersonBooks(id);
+                string message = Program.Library.ShowPersonBooks(id);
                 OutPutManager.Print("This person's book list is : \n" + message, ConsoleColor.Yellow);
             }
             else OutPutManager.Print("This person has not borrowed a book.", ConsoleColor.Yellow);
@@ -170,32 +170,32 @@ namespace LibraryManagementSystem
             string message = string.Empty;
             OutPutManager.Print("Please enter book's number :");
             int input = InputeManager.RangeInput(1, Library.ListOfBooksForEachPersonRO[memberId].Count);
-            message = Library.ReturnBook(input, memberId,true);
+            message = Program.Library.ReturnBook(input, memberId, true);
             OutPutManager.Print(message);
             BorrowingAndReturning(memberId);
         }
 
         private static void BorrowedBookM(int memberId)
         {
-            long isbmn = Tools.GetIsbm();
-            OutPutManager.Print(Library.BorrowBook(memberId, isbmn));
+            long isbn = Tools.GetIsbm();
+            OutPutManager.Print(Program.Library.BorrowBook(memberId, isbn));
             BorrowingAndReturning(memberId);
         }
 
         internal static void ShowAllMemberM()
         {
-            string message = Library.ShowAllMember();
+            string message = Program.Library.ShowAllMember();
             OutPutManager.Print(message, ConsoleColor.Yellow);
         }
         internal static void ShowAllBooksM()
         {
-            string message = Library.ShowAllBooks();
+            string message = Program.Library.ShowAllBooks();
             OutPutManager.Print(message, ConsoleColor.Yellow);
         }
 
         internal static void UndoLastActionM()
         {
-            string message = Library.UndoLastAction();
+            string message = Program.Library.UndoLastAction();
             OutPutManager.Print(message, ConsoleColor.Yellow);
         }
     }

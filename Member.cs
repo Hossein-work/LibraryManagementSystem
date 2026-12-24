@@ -7,7 +7,7 @@ namespace LibraryManagementSystem
         private int id;
         public string Name;
         public bool BorrowedBook;
-        public bool bookedBook;
+        public bool IsReserving;
 
         public int Id
         {
@@ -24,7 +24,7 @@ namespace LibraryManagementSystem
         public Member(int id, string name)
         {
             BorrowedBook = false;
-            bookedBook = false;
+            IsReserving = false;
             Id = id;
             Name = name;
         }

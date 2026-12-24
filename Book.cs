@@ -2,24 +2,24 @@
 {
     internal class Book
     {
-        private long isbmn;
+        private long isbn;
         public string Title;
         public string Author;
         public bool IsAvailable;
         public Member? Borrower;
 
-        public long Isbmn { get => isbmn;
+        public long Isbn { get => isbn;
             set
             {
                 if (value > 9999999999999 || value < 10000000000)
                     throw new ArgumentOutOfRangeException();
-                else isbmn = value;
+                else isbn = value;
             }
         }
 
-        public Book(long isbmn, string title, string author)
+        public Book(long isbn, string title, string author)
         {
-            Isbmn = isbmn;
+            Isbn = isbn;
             Title = title;
             Author = author;
             DefaultValue();
